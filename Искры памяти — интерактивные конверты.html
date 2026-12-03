@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Искры памяти — конверты</title>
+  <style>
+    :root { --ink:#32184b; --gold:#ffe3a2; --gold2:#e8a948; --paper:#fff6e8; --plum:#281447; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; color:#fff8ee; font-family:Georgia,"Times New Roman",serif; background:radial-gradient(ellipse at 50% 20%,#795b9b 0,#45265f 40%,#211136 100%); }
+    body:before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.42; background-image:radial-gradient(circle at 8% 18%,#ffe8ae 0 1px,transparent 2px),radial-gradient(circle at 83% 32%,#ffd986 0 1px,transparent 2px),radial-gradient(circle at 30% 72%,#fff 0 1px,transparent 2px),radial-gradient(circle at 72% 82%,#ffe8ae 0 1px,transparent 2px); background-size:190px 160px,230px 190px,260px 220px,200px 180px; }
+    main { position:relative; max-width:1100px; margin:auto; padding:28px 22px 40px; }
+    header { text-align:center; margin:4px auto 26px; }
+    .eyebrow { color:#ffe3a2; letter-spacing:.18em; text-transform:uppercase; font:600 12px/1.4 system-ui,sans-serif; }
+    h1 { margin:7px 0 8px; color:#fff1cf; font-size:clamp(30px,5vw,52px); text-shadow:0 2px 18px #ffcf75a0; }
+    .intro { margin:0 auto; max-width:650px; color:#f5e8ff; font:16px/1.5 system-ui,sans-serif; }
+    .board { display:grid; grid-template-columns:repeat(5,minmax(120px,1fr)); gap:18px; }
+    .tile { min-width:0; text-align:center; }
+    .envelope { position:relative; display:block; width:100%; aspect-ratio:1.28; border:1px solid #ffdc93; border-radius:12px; cursor:pointer; color:var(--ink); background:linear-gradient(145deg,#ffe8b1,#d89a50); box-shadow:0 8px 18px #14082080,inset 0 0 0 4px #ffefc865; overflow:hidden; transition:transform .2s,filter .2s,box-shadow .2s; }
+    .envelope:hover,.envelope:focus-visible { transform:translateY(-5px); filter:brightness(1.09); box-shadow:0 14px 26px #14082099,0 0 22px #ffe3a270; outline:2px solid #fff2d1; outline-offset:3px; }
+    .envelope:before,.envelope:after { content:""; position:absolute; inset:0; }
+    .envelope:before { background:linear-gradient(145deg,transparent 49.5%,#b87839 50%,transparent 50.8%),linear-gradient(215deg,transparent 49.5%,#c48642 50%,transparent 50.8%); opacity:.65; }
+    .envelope:after { inset:0 0 auto; height:58%; clip-path:polygon(0 0,100% 0,50% 100%); background:linear-gradient(160deg,#fff0c8,#d69a4f); filter:drop-shadow(0 2px 2px #80502c55); transform-origin:top; transition:transform .35s ease; }
+    .envelope.opening:after { transform:rotateX(165deg); }
+    .seal { position:absolute; z-index:1; top:42%; left:50%; transform:translate(-50%,-50%); width:44px; height:44px; display:grid; place-items:center; border-radius:50%; color:#fff2cf; font-size:23px; background:radial-gradient(circle at 35% 30%,#bb91d8,#633a83 70%); border:2px solid #ffdf9a; box-shadow:0 2px 7px #55315b88; }
+    .env-label { position:absolute; z-index:1; left:0; right:0; bottom:11%; font:700 13px/1.2 system-ui,sans-serif; color:#4c2b54; }
+    .env-number { position:absolute; z-index:1; top:8px; left:10px; font:700 12px system-ui,sans-serif; color:#694163; }
+    .tile p { margin:8px 0 0; color:#f7eaff; font:13px system-ui,sans-serif; }
+    .tile.opened .envelope { background:linear-gradient(145deg,#d9c5eb,#9b78ba); filter:saturate(.75); }
+    .tile.opened .seal { background:radial-gradient(circle at 35% 30%,#ffe9a8,#c48832 75%); color:#6f481d; }
+    .tile.opened p:after { content:" · открыто"; color:#ffe3a2; }
+    .hint { margin:24px auto 0; text-align:center; color:#e7d6f1; font:13px/1.5 system-ui,sans-serif; }
+    .actions { display:flex; justify-content:center; margin-top:14px; }
+    .reset { border:1px solid #d6b7ef; border-radius:999px; padding:9px 16px; background:#ffffff12; color:#fff4dc; cursor:pointer; font:13px system-ui,sans-serif; }
+    .reset:hover { background:#ffffff25; }
+    dialog { width:min(580px,calc(100% - 28px)); padding:0; border:1px solid #f7d58d; border-radius:20px; color:var(--ink); background:transparent; box-shadow:0 24px 80px #10071dcc; }
+    dialog::backdrop { background:#160c24b8; backdrop-filter:blur(5px); }
+    .certificate { position:relative; padding:34px 32px 28px; overflow:hidden; text-align:center; background:radial-gradient(ellipse at 50% 0,#fffdf5,#fff0d7 70%,#f6dfbd); border:7px double #d2a153; border-radius:20px; }
+    .certificate:before { content:"✦"; position:absolute; top:10px; left:18px; color:#d5a74e; font-size:22px; }
+    .certificate:after { content:"✦"; position:absolute; top:10px; right:18px; color:#d5a74e; font-size:22px; }
+    .cert-kicker { color:#8f6633; text-transform:uppercase; letter-spacing:.19em; font:700 11px system-ui,sans-serif; }
+    .cert-icon { width:68px; height:68px; display:grid; place-items:center; margin:14px auto 12px; border-radius:50%; color:#fff0c4; font-size:34px; background:radial-gradient(circle at 35% 28%,#f4cb70,#9a5d9c 72%); box-shadow:0 0 26px #e6b75366; }
+    .certificate h2 { margin:0 0 14px; color:#633d70; font-size:clamp(27px,6vw,38px); }
+    .recipient { margin:0 auto 12px; max-width:430px; color:#4f315e; font-size:21px; font-weight:bold; }
+    .certificate p { margin:0 auto 22px; max-width:430px; color:#513b4f; font:16px/1.55 system-ui,sans-serif; }
+    .close { border:0; border-radius:999px; padding:11px 22px; color:#fff5df; background:#69457a; cursor:pointer; font:600 14px system-ui,sans-serif; }
+    .close:hover { background:#805790; }
+    @media (max-width:760px) { .board { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } main{padding:22px 15px 32px}.intro{font-size:14px}.env-label{font-size:12px} }
+    @media (min-width:761px) and (max-width:960px) { .board { grid-template-columns:repeat(4,minmax(120px,1fr)); } }
+    @media (prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">Хранилище долговременной памяти</div>
+      <h1>Искры памяти</h1>
+      <p class="intro">В каждом конверте — благодарность за вклад в общий год. Выбери свой и открой маленькое воспоминание о том, что у нас получилось.</p>
+    </header>
+    <section class="board" id="board" aria-label="Десять конвертов с грамотами"></section>
+    <p class="hint">Открой конверты по очереди — и собери все десять искр нашей команды.</p>
+    <div class="actions"><button class="reset" id="reset" type="button">Начать заново</button></div>
+  </main>
+  <dialog id="award" aria-labelledby="award-title">
+    <div class="certificate">
+      <div class="cert-kicker">Грамота команды обучения массового найма</div>
+      <div class="cert-icon" aria-hidden="true">✦</div>
+      <h2 id="award-title">Искра памяти</h2>
+      <div class="recipient" id="recipient"></div>
+      <p>Спасибо, что в этом году помогал(а) команде сохранять главное, делиться опытом и двигаться вперёд. Твой вклад стал частью нашей общей памяти.</p>
+      <button class="close" id="close" type="button">Продолжить</button>
+    </div>
+  </dialog>
+  <script>
+    const board = document.getElementById('board');
+    const dialog = document.getElementById('award');
+    const recipient = document.getElementById('recipient');
+    const count = 10;
+    let opened = new Set();
+
+    function render() {
+      board.innerHTML = '';
+      for (let n = 1; n <= count; n++) {
+        const tile = document.createElement('article');
+        tile.className = 'tile' + (opened.has(n) ? ' opened' : '');
+        const button = document.createElement('button');
+        button.className = 'envelope'; button.type = 'button';
+        button.setAttribute('aria-label', `Открыть конверт ${n}`);
+        button.innerHTML = `<span class="env-number">${String(n).padStart(2,'0')}</span><span class="seal" aria-hidden="true">✦</span><span class="env-label">${opened.has(n) ? 'Воспоминание открыто' : 'Нажми, чтобы открыть'}</span>`;
+        button.addEventListener('click', () => {
+          button.classList.add('opening');
+          window.setTimeout(() => {
+            opened.add(n); render();
+            recipient.textContent = `Для участника №${n}`;
+            dialog.showModal();
+          }, 300);
+        });
+        const label = document.createElement('p'); label.textContent = `Конверт ${n}`;
+        tile.append(button, label); board.append(tile);
+      }
+    }
+    document.getElementById('close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+    document.getElementById('reset').addEventListener('click', () => {
+      opened = new Set(); render();
+    });
+    render();
+  </script>
+</body>
+</html>
