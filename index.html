@@ -43,7 +43,10 @@
     .cert-icon { width:68px; height:68px; display:grid; place-items:center; margin:14px auto 12px; border-radius:50%; color:#fff0c4; font-size:34px; background:radial-gradient(circle at 35% 28%,#f4cb70,#9a5d9c 72%); box-shadow:0 0 26px #e6b75366; }
     .certificate h2 { margin:0 0 14px; color:#633d70; font-size:clamp(27px,6vw,38px); }
     .recipient { margin:0 auto 12px; max-width:430px; color:#4f315e; font-size:21px; font-weight:bold; }
+    .nomination { margin:0 auto 22px; max-width:430px; color:#765d37; font:600 16px/1.5 system-ui,sans-serif; }
     .certificate p { margin:0 auto 22px; max-width:430px; color:#513b4f; font:16px/1.55 system-ui,sans-serif; }
+    .download { display:inline-flex; align-items:center; justify-content:center; margin:0 auto 12px; border:1px solid #d3a24e; border-radius:999px; padding:12px 22px; color:#fff9ed; background:linear-gradient(135deg,#a16a28,#6d4380); box-shadow:0 5px 13px #65452b33; text-decoration:none; font:700 14px system-ui,sans-serif; }
+    .download:hover,.download:focus-visible { filter:brightness(1.12); outline:2px solid #9a6eaa; outline-offset:3px; }
     .close { border:0; border-radius:999px; padding:11px 22px; color:#fff5df; background:#69457a; cursor:pointer; font:600 14px system-ui,sans-serif; }
     .close:hover { background:#805790; }
     @media (max-width:760px) { .board { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } main{padding:22px 15px 32px}.intro{font-size:14px}.env-label{font-size:12px} }
@@ -68,7 +71,9 @@
       <div class="cert-icon" aria-hidden="true">✦</div>
       <h2 id="award-title">Искра памяти</h2>
       <div class="recipient" id="recipient"></div>
+      <div class="nomination" id="nomination"></div>
       <p>Спасибо, что в этом году помогал(а) команде сохранять главное, делиться опытом и двигаться вперёд. Твой вклад стал частью нашей общей памяти.</p>
+      <a class="download" id="download" href="#" target="_blank" rel="noopener">Скачать грамоту</a><br>
       <button class="close" id="close" type="button">Продолжить</button>
     </div>
   </dialog>
@@ -76,29 +81,47 @@
     const board = document.getElementById('board');
     const dialog = document.getElementById('award');
     const recipient = document.getElementById('recipient');
-    const count = 10;
+    const nomination = document.getElementById('nomination');
+    const download = document.getElementById('download');
+    const participants = [
+      { name: 'Ангелина', file: 'Ангелина.png', award: 'Навигатор новичка', reason: 'за поддержку адаптации и помощь новым коллегам' },
+      { name: 'Виктория', file: 'Виктория.png', award: 'Архитектор знаний', reason: 'за вклад в материалы, базу знаний и траектории обучения' },
+      { name: 'Дарья', file: 'Дарья.png', award: 'Маяк перемен', reason: 'за быстрое и точное обучение нововведениям' },
+      { name: 'Денис', file: 'Денис', award: 'Искра конверсии', reason: 'за вклад в результат новичков' },
+      { name: 'Екатерина', file: 'Екатерина.png', award: 'Опора острова', reason: 'за надежную помощь коллегам' },
+      { name: 'Елизавета', file: 'Елизавета.png', award: 'Садовник команды', reason: 'за вклад в партнерскую культуру и командные ритуалы' },
+      { name: 'Ирина', file: 'Ирина.png', award: 'Маяк перемен', reason: 'за поддержку команды во время изменений' },
+      { name: 'Милена', file: 'Милена.png', award: 'Навигатор новичка', reason: 'за внимание к адаптации и поддержке новичков' },
+      { name: 'Оксана', file: 'Оксана.png', award: 'Архитектор знаний', reason: 'за ясные материалы и передачу опыта' },
+      { name: 'Олеся', file: 'Олеся.png', award: 'Опора острова', reason: 'за надежность и готовность поддержать коллег' }
+    ];
+    const diskFolder = 'https://disk.yandex.ru/d/x1iDtQcl6ltc5A/';
     let opened = new Set();
 
     function render() {
       board.innerHTML = '';
-      for (let n = 1; n <= count; n++) {
+      participants.forEach((person, index) => {
+        const n = index + 1;
         const tile = document.createElement('article');
         tile.className = 'tile' + (opened.has(n) ? ' opened' : '');
         const button = document.createElement('button');
         button.className = 'envelope'; button.type = 'button';
-        button.setAttribute('aria-label', `Открыть конверт ${n}`);
+        button.setAttribute('aria-label', `Открыть конверт: ${person.name}`);
         button.innerHTML = `<span class="env-number">${String(n).padStart(2,'0')}</span><span class="seal" aria-hidden="true">✦</span><span class="env-label">${opened.has(n) ? 'Воспоминание открыто' : 'Нажми, чтобы открыть'}</span>`;
         button.addEventListener('click', () => {
           button.classList.add('opening');
           window.setTimeout(() => {
             opened.add(n); render();
-            recipient.textContent = `Для участника №${n}`;
+            recipient.textContent = person.name;
+            nomination.textContent = `${person.award} — ${person.reason}`;
+            download.href = diskFolder + encodeURIComponent(person.file);
+            download.setAttribute('aria-label', `Скачать грамоту для ${person.name}`);
             dialog.showModal();
           }, 300);
         });
-        const label = document.createElement('p'); label.textContent = `Конверт ${n}`;
+        const label = document.createElement('p'); label.textContent = person.name;
         tile.append(button, label); board.append(tile);
-      }
+      });
     }
     document.getElementById('close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
